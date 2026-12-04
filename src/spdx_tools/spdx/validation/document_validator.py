@@ -11,6 +11,7 @@ from spdx_tools.spdx.model import ChecksumAlgorithm, Document, ExternalDocumentR
 from spdx_tools.spdx.model.relationship_filters import filter_by_type_and_origin, filter_by_type_and_target
 from spdx_tools.spdx.parser.json.json_parser import remove_json_control_chars_hook
 from spdx_tools.spdx.parser.jsonlikedict.json_like_dict_parser import JsonLikeDictParser
+from spdx_tools.spdx.public_dependency_view import check_public_dependency_view_rules, validate_public_ids
 from spdx_tools.spdx.validation.annotation_validator import validate_annotations
 from spdx_tools.spdx.validation.creation_info_validator import validate_creation_info
 from spdx_tools.spdx.validation.extracted_licensing_info_validator import validate_extracted_licensing_infos
@@ -183,6 +184,40 @@ def validate_full_spdx_document(
     if external_catalog is not None:
         validation_messages.extend(_validate_external_documents(document, external_catalog))
 
+    return validation_messages
+
+
+def validate_public_dependency_view(
+    source: Document, view: Document, public_ids: List[str]
+) -> List[ValidationMessage]:
+    """
+    Validate a public dependency view produced (or otherwise constructed) from ``source`` for the
+    public package IDs in ``public_ids``.
+
+    The source version and the ``public_ids`` list obey the same input rules as
+    :meth:`spdx_tools.spdx.model.document.Document.public_dependency_view` and violations raise
+    ``ValueError``. The view itself is checked against the public-dependency-view rules (only the
+    selected public packages and conforming ``transit`` packages, the inherited and cleared creation
+    information, the restricted relationship set without comments, empty other collections, preserved
+    direct public-to-public edges and equivalent public-to-public reachability) and additionally has
+    to pass :func:`validate_full_spdx_document`. Returns a non-empty list of
+    :class:`ValidationMessage` instances if the view violates any rule or is not a valid document,
+    and an empty list otherwise.
+    """
+    # Input rule violations (source version and public_ids) are programming errors and raise,
+    # matching Document.public_dependency_view.
+    validate_public_ids(source, public_ids)
+
+    if not isinstance(view, Document):
+        return [
+            ValidationMessage(
+                f"the public dependency view must be a Document instance, but got {type(view).__name__}",
+                ValidationContext(element_type=SpdxElementType.DOCUMENT),
+            )
+        ]
+
+    validation_messages: List[ValidationMessage] = validate_full_spdx_document(view)
+    validation_messages.extend(check_public_dependency_view_rules(source, view, public_ids))
     return validation_messages
 
 

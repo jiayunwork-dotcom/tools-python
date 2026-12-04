@@ -81,3 +81,30 @@ class Document:
         relationships = [] if relationships is None else relationships
         extracted_licensing_info = [] if extracted_licensing_info is None else extracted_licensing_info
         check_types_and_set_values(self, locals())
+
+    def public_dependency_view(self, public_ids: List[str]) -> "Document":
+        """
+        Return a new, independent :class:`Document` containing only the selected public packages and
+        the dependency information between them.
+
+        The source graph consists only of ``DEPENDS_ON`` relationships whose two endpoints are
+        packages of this document, directed from ``spdx_element_id`` to
+        ``related_spdx_element_id``. Every public package keeps its ID and name and is emitted with
+        ``files_analyzed=False`` and ``download_location=NOASSERTION``. Dependency paths that cross
+        internal packages are represented by anonymous ``transit`` packages with IDs
+        ``SPDXRef-Transit-<positive integer>`` (or by direct edges). The view inherits the source
+        creation information with cleared external document references, ``creator_comment`` and
+        ``document_comment``; its relationships are only package-to-package ``DEPENDS_ON`` edges and
+        document-to-public-package ``DESCRIBES`` relationships, all without comments.
+
+        For any two distinct public packages, a dependency path from the first to the second exists
+        in the source graph if and only if it exists in the returned view; original direct edges
+        between public packages are preserved and duplicate edges are collapsed.
+
+        Raises ``ValueError`` if this document's SPDX version is not ``SPDX-2.3`` or if
+        ``public_ids`` is not a non-empty, duplicate-free list of SPDX IDs of packages in this
+        document. The source document and any previously created views are not modified.
+        """
+        from spdx_tools.spdx.public_dependency_view import build_public_dependency_view
+
+        return build_public_dependency_view(self, public_ids)

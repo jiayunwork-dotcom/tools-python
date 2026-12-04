@@ -1,0 +1,273 @@
+{
+    "SPDXID": "SPDXRef-DOCUMENT",
+    "comment": "Internal document comment that must be cleared in the public view.",
+    "creationInfo": {
+        "created": "2026-12-04T00:00:00Z",
+        "creators": [
+            "Tool: spdx-tools-python",
+            "Person: Integration Team (integration@example.com)"
+        ],
+        "comment": "Internal creator comment that must be cleared in the public view."
+    },
+    "dataLicense": "CC0-1.0",
+    "externalDocumentRefs": [
+        {
+            "externalDocumentId": "DocumentRef-InternalBuild",
+            "spdxDocument": "https://build.example.com/spdxdocs/internal-build-2026",
+            "checksum": {
+                "algorithm": "SHA256",
+                "checksumValue": "0000000000000000000000000000000000000000000000000000000000000000"
+            }
+        }
+    ],
+    "name": "Public Dependency Graph Fixture",
+    "spdxVersion": "SPDX-2.3",
+    "documentNamespace": "https://spdx.example.com/spdxdocs/public-dependency-graph-2026",
+    "packages": [
+        {
+            "SPDXID": "SPDXRef-PublicAlpha",
+            "annotations": [
+                {
+                    "annotationDate": "2026-12-04T12:00:00Z",
+                    "annotationType": "REVIEW",
+                    "annotator": "Person: Fixture Reviewer",
+                    "comment": "Source annotation attached to a public package; must be dropped from the view."
+                }
+            ],
+            "checksums": [
+                {
+                    "algorithm": "SHA256",
+                    "checksumValue": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+            ],
+            "comment": "Public package record for public-alpha; only id and name must survive in the view.",
+            "copyrightText": "Copyright 2026 Public Components Org",
+            "downloadLocation": "https://download.example.com/public/public-alpha-1.0.0.tar.gz",
+            "filesAnalyzed": true,
+            "licenseDeclared": "Apache-2.0",
+            "name": "public-alpha",
+            "supplier": "Organization: Public Components Org (release@example.com)",
+            "versionInfo": "1.0.0"
+        },
+        {
+            "SPDXID": "SPDXRef-PublicBeta",
+            "checksums": [
+                {
+                    "algorithm": "SHA256",
+                    "checksumValue": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+            ],
+            "comment": "Public package record for public-beta; only id and name must survive in the view.",
+            "copyrightText": "Copyright 2026 Public Components Org",
+            "downloadLocation": "https://download.example.com/public/public-beta-2.1.0.tar.gz",
+            "filesAnalyzed": true,
+            "licenseDeclared": "Apache-2.0",
+            "name": "public-beta",
+            "supplier": "Organization: Public Components Org (release@example.com)",
+            "versionInfo": "2.1.0"
+        },
+        {
+            "SPDXID": "SPDXRef-PublicGamma",
+            "checksums": [
+                {
+                    "algorithm": "SHA256",
+                    "checksumValue": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+            ],
+            "comment": "Public package record for public-gamma; only id and name must survive in the view.",
+            "copyrightText": "Copyright 2026 Public Components Org",
+            "downloadLocation": "https://download.example.com/public/public-gamma-3.0.0.tar.gz",
+            "filesAnalyzed": true,
+            "licenseDeclared": "Apache-2.0",
+            "name": "public-gamma",
+            "supplier": "Organization: Public Components Org (release@example.com)",
+            "versionInfo": "3.0.0"
+        },
+        {
+            "SPDXID": "SPDXRef-PublicDelta",
+            "checksums": [
+                {
+                    "algorithm": "SHA256",
+                    "checksumValue": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+            ],
+            "comment": "Public package record for public-delta; only id and name must survive in the view.",
+            "copyrightText": "Copyright 2026 Public Components Org",
+            "downloadLocation": "https://download.example.com/public/public-delta-4.2.1.tar.gz",
+            "filesAnalyzed": true,
+            "licenseDeclared": "Apache-2.0",
+            "name": "public-delta",
+            "supplier": "Organization: Public Components Org (release@example.com)",
+            "versionInfo": "4.2.1"
+        },
+        {
+            "SPDXID": "SPDXRef-InternalCore",
+            "comment": "Internal package record that must not appear in the public view.",
+            "downloadLocation": "https://internal.example.com/internal-core",
+            "filesAnalyzed": true,
+            "name": "internal-core",
+            "supplier": "Organization: Internal Platform Team",
+            "versionInfo": "0.9.0-internal"
+        },
+        {
+            "SPDXID": "SPDXRef-InternalRuntime",
+            "comment": "Internal package record that must not appear in the public view.",
+            "downloadLocation": "https://internal.example.com/internal-runtime",
+            "filesAnalyzed": true,
+            "name": "internal-runtime",
+            "supplier": "Organization: Internal Platform Team",
+            "versionInfo": "0.9.0-internal"
+        },
+        {
+            "SPDXID": "SPDXRef-InternalCycleA",
+            "comment": "Internal package record that must not appear in the public view.",
+            "downloadLocation": "https://internal.example.com/internal-cycle-a",
+            "filesAnalyzed": true,
+            "name": "internal-cycle-a",
+            "supplier": "Organization: Internal Platform Team",
+            "versionInfo": "0.9.0-internal"
+        },
+        {
+            "SPDXID": "SPDXRef-InternalCycleB",
+            "comment": "Internal package record that must not appear in the public view.",
+            "downloadLocation": "https://internal.example.com/internal-cycle-b",
+            "filesAnalyzed": true,
+            "name": "internal-cycle-b",
+            "supplier": "Organization: Internal Platform Team",
+            "versionInfo": "0.9.0-internal"
+        }
+    ],
+    "files": [
+        {
+            "SPDXID": "SPDXRef-InternalSource",
+            "checksums": [
+                {
+                    "algorithm": "SHA1",
+                    "checksumValue": "0123456789abcdef0123456789abcdef01234567"
+                }
+            ],
+            "comment": "Internal source file; the view must not contain any files.",
+            "copyrightText": "Copyright 2026 Internal Platform Team",
+            "fileName": "./internal/source.py",
+            "fileTypes": [
+                "SOURCE"
+            ],
+            "licenseConcluded": "MIT"
+        }
+    ],
+    "relationships": [
+        {
+            "spdxElementId": "SPDXRef-DOCUMENT",
+            "relatedSpdxElement": "SPDXRef-InternalCycleB",
+            "relationshipType": "DESCRIBES"
+        },
+        {
+            "spdxElementId": "SPDXRef-DOCUMENT",
+            "relatedSpdxElement": "SPDXRef-PublicDelta",
+            "relationshipType": "DESCRIBES"
+        },
+        {
+            "spdxElementId": "SPDXRef-DOCUMENT",
+            "relatedSpdxElement": "SPDXRef-PublicAlpha",
+            "relationshipType": "DESCRIBES"
+        },
+        {
+            "spdxElementId": "SPDXRef-DOCUMENT",
+            "relatedSpdxElement": "SPDXRef-InternalCore",
+            "relationshipType": "DESCRIBES"
+        },
+        {
+            "spdxElementId": "SPDXRef-DOCUMENT",
+            "relatedSpdxElement": "SPDXRef-PublicBeta",
+            "relationshipType": "DESCRIBES"
+        },
+        {
+            "spdxElementId": "SPDXRef-DOCUMENT",
+            "relatedSpdxElement": "SPDXRef-InternalRuntime",
+            "relationshipType": "DESCRIBES"
+        },
+        {
+            "spdxElementId": "SPDXRef-DOCUMENT",
+            "relatedSpdxElement": "SPDXRef-PublicGamma",
+            "relationshipType": "DESCRIBES"
+        },
+        {
+            "spdxElementId": "SPDXRef-DOCUMENT",
+            "relatedSpdxElement": "SPDXRef-InternalCycleA",
+            "relationshipType": "DESCRIBES"
+        },
+        {
+            "spdxElementId": "SPDXRef-InternalCycleB",
+            "relatedSpdxElement": "SPDXRef-InternalCycleA",
+            "relationshipType": "DEPENDS_ON"
+        },
+        {
+            "spdxElementId": "SPDXRef-PublicAlpha",
+            "relatedSpdxElement": "SPDXRef-InternalCore",
+            "relationshipType": "DEPENDS_ON"
+        },
+        {
+            "spdxElementId": "SPDXRef-InternalRuntime",
+            "relatedSpdxElement": "SPDXRef-PublicBeta",
+            "relationshipType": "DEPENDS_ON"
+        },
+        {
+            "spdxElementId": "SPDXRef-PublicBeta",
+            "relatedSpdxElement": "SPDXRef-PublicGamma",
+            "relationshipType": "DEPENDS_ON"
+        },
+        {
+            "spdxElementId": "SPDXRef-PublicAlpha",
+            "relatedSpdxElement": "SPDXRef-PublicBeta",
+            "relationshipType": "DEPENDS_ON"
+        },
+        {
+            "spdxElementId": "SPDXRef-InternalCycleA",
+            "relatedSpdxElement": "SPDXRef-InternalCycleB",
+            "relationshipType": "DEPENDS_ON"
+        },
+        {
+            "spdxElementId": "SPDXRef-PublicGamma",
+            "relatedSpdxElement": "SPDXRef-InternalCycleA",
+            "relationshipType": "DEPENDS_ON"
+        },
+        {
+            "spdxElementId": "SPDXRef-InternalCore",
+            "relatedSpdxElement": "SPDXRef-InternalRuntime",
+            "relationshipType": "DEPENDS_ON"
+        },
+        {
+            "spdxElementId": "SPDXRef-InternalCycleB",
+            "relatedSpdxElement": "SPDXRef-PublicBeta",
+            "relationshipType": "DEPENDS_ON"
+        },
+        {
+            "spdxElementId": "SPDXRef-InternalCore",
+            "relatedSpdxElement": "SPDXRef-InternalCycleA",
+            "relationshipType": "DEPENDS_ON"
+        },
+        {
+            "spdxElementId": "SPDXRef-PublicAlpha",
+            "relatedSpdxElement": "SPDXRef-PublicBeta",
+            "relationshipType": "DEPENDS_ON"
+        },
+        {
+            "spdxElementId": "SPDXRef-InternalSource",
+            "comment": "edge from a file, not from a package",
+            "relatedSpdxElement": "SPDXRef-InternalCore",
+            "relationshipType": "DEPENDS_ON"
+        },
+        {
+            "spdxElementId": "SPDXRef-PublicAlpha",
+            "comment": "edge to an external document, endpoint is not a source package",
+            "relatedSpdxElement": "DocumentRef-InternalBuild:SPDXRef-BuildTool",
+            "relationshipType": "DEPENDS_ON"
+        },
+        {
+            "spdxElementId": "SPDXRef-PublicGamma",
+            "comment": "a package relationship of another type, not DEPENDS_ON",
+            "relatedSpdxElement": "SPDXRef-PublicAlpha",
+            "relationshipType": "DYNAMIC_LINK"
+        }
+    ]
+}

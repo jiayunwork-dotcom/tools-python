@@ -11,7 +11,13 @@ import pytest
 def cleanup_output_files():
     yield
 
-    files_to_delete = ["spdx2_to_3.jsonld", "my_spdx_document.spdx.json", "converted_format.xml", "graph.png"]
+    files_to_delete = [
+        "spdx2_to_3.jsonld",
+        "my_spdx_document.spdx.json",
+        "converted_format.xml",
+        "graph.png",
+        "public_dependency_view.spdx.json",
+    ]
     for file in files_to_delete:
         if os.path.exists(file):
             os.remove(file)
@@ -54,3 +60,9 @@ def test_spdx2_generate_graph():
 
     run_example("spdx2_generate_graph.py")
     assert os.path.exists("graph.png")
+
+
+@pytest.mark.usefixtures("cleanup_output_files")
+def test_spdx2_public_dependency_view():
+    run_example("spdx2_public_dependency_view.py")
+    assert os.path.exists("public_dependency_view.spdx.json")
