@@ -1,10 +1,11 @@
 # SPDX-FileCopyrightText: 2023 spdx contributors
 #
 # SPDX-License-Identifier: Apache-2.0
+import hashlib
 import logging
 import sys
 
-from beartype.typing import Dict, List, Optional, Tuple, Union
+from beartype.typing import Dict, Iterable, List, Optional, Tuple, Union
 
 from spdx_tools.spdx3.bump_from_spdx2.message import print_missing_conversion
 from spdx_tools.spdx3.model import LifecycleScopeType, Relationship, RelationshipCompleteness, RelationshipType
@@ -148,14 +149,32 @@ relationship_mapping: Dict[
     Spdx2_RelationshipType.SPECIFICATION_FOR: (Relationship, RelationshipType.SPECIFICATION_FOR, {}),
 }
 
+# SPDX 2 dependency relationship types that are converted to a SoftwareDependencyRelationship of type
+# DEPENDS_ON if (and only if) both related elements are packages of the same document. Maps the SPDX 2
+# relationship type to (swap_direction, lifecycle scope of the dependency): for the *_DEPENDENCY_OF types
+# the related (right-hand) package depends on the originating (left-hand) one, so the direction is swapped;
+# for DEPENDS_ON the originating package depends on the related one and the dependency has no scope.
+dependency_mapping: Dict[Spdx2_RelationshipType, Tuple[bool, Optional[LifecycleScopeType]]] = {
+    Spdx2_RelationshipType.DEV_DEPENDENCY_OF: (True, LifecycleScopeType.DEVELOPMENT),
+    Spdx2_RelationshipType.RUNTIME_DEPENDENCY_OF: (True, LifecycleScopeType.RUNTIME),
+    Spdx2_RelationshipType.DEPENDS_ON: (False, None),
+}
+
 
 def bump_relationships(
     spdx2_relationships: List[Spdx2_Relationship],
     payload: Payload,
     document_namespace: str,
+    package_ids: Optional[Iterable[str]] = None,
 ):
+    package_ids = set(package_ids) if package_ids else set()
+    dependency_declarations: List[Tuple[str, str, Optional[LifecycleScopeType], Optional[str]]] = []
     generated_relationships: Dict[Tuple[str, str], List[Relationship]] = {}
     for counter, spdx2_relationship in enumerate(spdx2_relationships):
+        dependency_declaration = _get_dependency_declaration(spdx2_relationship, document_namespace, package_ids)
+        if dependency_declaration:
+            dependency_declarations.append(dependency_declaration)
+            continue
         relationship = bump_relationship(spdx2_relationship, document_namespace, counter)
         if relationship:
             generated_relationships.setdefault(
@@ -167,6 +186,62 @@ def bump_relationships(
             _merge_relationships_and_add_to_payload(relationships, payload)
         else:
             payload.add_element(relationships[0])
+
+    _bump_dependency_relationships(dependency_declarations, payload, document_namespace)
+
+
+def _get_dependency_declaration(
+    spdx2_relationship: Spdx2_Relationship, document_namespace: str, package_ids: set
+) -> Optional[Tuple[str, str, Optional[LifecycleScopeType], Optional[str]]]:
+    """Convert an SPDX 2 dependency relationship between two packages of the same document to a
+    (dependent, target, scope, comment) declaration using full element IDs. Returns None for any
+    other relationship, leaving its conversion to the generic mapping."""
+    if spdx2_relationship.relationship_type not in dependency_mapping:
+        return None
+    from_id, to_id = spdx2_relationship.spdx_element_id, spdx2_relationship.related_spdx_element_id
+    if not isinstance(to_id, str) or from_id not in package_ids or to_id not in package_ids:
+        return None
+    swap_direction, scope = dependency_mapping[spdx2_relationship.relationship_type]
+    if swap_direction:
+        from_id, to_id = to_id, from_id
+    # an empty comment and no comment at all are treated the same
+    comment = spdx2_relationship.comment if spdx2_relationship.comment else None
+    return f"{document_namespace}#{from_id}", f"{document_namespace}#{to_id}", scope, comment
+
+
+def _bump_dependency_relationships(
+    dependency_declarations: List[Tuple[str, str, Optional[LifecycleScopeType], Optional[str]]],
+    payload: Payload,
+    document_namespace: str,
+):
+    # identical declarations are only converted once, and targets that share dependent, scope and
+    # comment are merged into a single SoftwareDependencyRelationship of type DEPENDS_ON
+    targets_by_declaration: Dict[Tuple[str, Optional[LifecycleScopeType], Optional[str]], set] = {}
+    for dependent, target, scope, comment in dependency_declarations:
+        targets_by_declaration.setdefault((dependent, scope, comment), set()).add(target)
+
+    for (dependent, scope, comment), targets in targets_by_declaration.items():
+        payload.add_element(
+            SoftwareDependencyRelationship(
+                spdx_id=_dependency_relationship_id(document_namespace, dependent, scope, comment),
+                from_element=dependent,
+                relationship_type=RelationshipType.DEPENDS_ON,
+                to=sorted(targets),
+                comment=comment,
+                scope=scope,
+            )
+        )
+
+
+def _dependency_relationship_id(
+    document_namespace: str, dependent: str, scope: Optional[LifecycleScopeType], comment: Optional[str]
+) -> str:
+    # The id is derived from the declaration itself (and not from the position of the relationship in
+    # the input) so that reordering the input, repeating declarations or adding further declarations
+    # with a different dependent or scope does not change the ids of the already converted ones.
+    key = "\n".join([dependent, scope.name if scope else "", comment or ""])
+    digest = hashlib.sha256(key.encode("utf-8")).hexdigest()[:16]
+    return f"{document_namespace}#SPDXRef-Relationship-{digest}"
 
 
 def bump_relationship(

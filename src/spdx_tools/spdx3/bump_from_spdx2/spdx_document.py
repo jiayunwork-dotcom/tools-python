@@ -60,7 +60,12 @@ def bump_spdx_document(document: Spdx2_Document) -> Payload:
             spdx_document.imports,
         )
 
-    bump_relationships(document.relationships, payload, document_namespace)
+    bump_relationships(
+        document.relationships,
+        payload,
+        document_namespace,
+        package_ids={spdx2_package.spdx_id for spdx2_package in document.packages},
+    )
 
     for counter, spdx2_annotation in enumerate(document.annotations):
         bump_annotation(spdx2_annotation, payload, creation_info, document_namespace, counter)
